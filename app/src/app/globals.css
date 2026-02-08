@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b0e17;
+  --foreground: #f1f5f9;
+  --card-bg: rgba(15, 20, 40, 0.6);
+  --card-bg-strong: rgba(15, 20, 40, 0.8);
+  --card-border: rgba(129, 140, 248, 0.15);
+  --card-border-hover: rgba(129, 140, 248, 0.3);
+  --accent-indigo: #818cf8;
+  --accent-emerald: #6ee7b7;
+  --accent-cyan: #67e8f9;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 }
 
 @theme inline {
@@ -12,15 +22,225 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ─── Keyframe animations ─── */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-20px) translateX(10px); }
+  50% { transform: translateY(-10px) translateX(-5px); }
+  75% { transform: translateY(-25px) translateX(15px); }
+}
+
+@keyframes float-delayed {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-15px) translateX(-10px); }
+  50% { transform: translateY(-25px) translateX(5px); }
+  75% { transform: translateY(-5px) translateX(-15px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes countdown-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Base ─── */
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ─── Glass morphism ─── */
+
+.glass {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+}
+
+.glass-strong {
+  background: var(--card-bg-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+}
+
+.glass-hover {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-hover:hover {
+  border-color: var(--card-border-hover);
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.06);
+}
+
+/* ─── Gradient utilities ─── */
+
+.gradient-text {
+  background: linear-gradient(135deg, #818cf8, #a78bfa, #67e8f9);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 4s ease infinite;
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(129, 140, 248, 0.3), rgba(103, 232, 249, 0.1), rgba(129, 140, 248, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Buttons ─── */
+
+.btn-primary {
+  background: linear-gradient(135deg, #818cf8, #6366f1);
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.15);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 30px rgba(129, 140, 248, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  background: rgba(30, 35, 55, 0.8);
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ─── Inputs ─── */
+
+.input-field {
+  background: rgba(15, 20, 40, 0.6);
+  border: 1px solid rgba(129, 140, 248, 0.15);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: rgba(129, 140, 248, 0.4);
+  box-shadow: 0 0 12px rgba(129, 140, 248, 0.08);
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+/* ─── Animations ─── */
+
+.animate-float {
+  animation: float 8s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 10s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+
+.animate-countdown-pulse {
+  animation: countdown-pulse 1s ease-in-out infinite;
+}
+
+/* ─── dApp Kit ConnectButton overrides ─── */
+
+.connect-btn-wrapper button {
+  background: linear-gradient(135deg, #818cf8, #6366f1) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  padding: 8px 20px !important;
+  font-size: 14px !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.15) !important;
+}
+
+.connect-btn-wrapper button:hover {
+  box-shadow: 0 0 30px rgba(129, 140, 248, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ─── Scrollbar ─── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(129, 140, 248, 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(129, 140, 248, 0.4);
+}
+
+/* ─── Skeleton loading ─── */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(15, 20, 40, 0.6) 25%,
+    rgba(30, 35, 55, 0.8) 50%,
+    rgba(15, 20, 40, 0.6) 75%
+  );
+  background-size: 200% 100%;
+  animation: gradient-shift 1.5s ease infinite;
 }

@@ -21,22 +21,51 @@ function formatAmount(raw: string, tokenType: string): string {
   return raw;
 }
 
-function StatusBadge({ status }: { status: string }) {
+function TokenDot({ symbol }: { symbol: string }) {
   const colors: Record<string, string> = {
-    open: "bg-green-500/20 text-green-400",
-    filled: "bg-blue-500/20 text-blue-400",
-    cancelled: "bg-red-500/20 text-red-400",
+    SUI: "bg-cyan-400",
+    USDC: "bg-emerald-400",
   };
   return (
     <span
-      className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors[status] || "bg-gray-700 text-gray-400"}`}
+      className={`inline-block w-2.5 h-2.5 rounded-full ${colors[symbol] || "bg-indigo-400"}`}
+    />
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    open: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+    filled: "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
+    cancelled: "bg-rose-500/10 text-rose-400 border border-rose-500/20",
+  };
+  return (
+    <span
+      className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${styles[status] || "bg-white/5 text-slate-400 border border-white/5"}`}
     >
       {status}
     </span>
   );
 }
 
-export function IntentList({ filter }: { filter?: { creator?: string; status?: string } }) {
+function SkeletonCard() {
+  return (
+    <div className="glass rounded-2xl p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="skeleton h-4 w-24 rounded-lg" />
+        <div className="skeleton h-5 w-14 rounded-full" />
+      </div>
+      <div className="skeleton h-5 w-48 rounded-lg" />
+      <div className="skeleton h-3 w-32 rounded-lg" />
+    </div>
+  );
+}
+
+export function IntentList({
+  filter,
+}: {
+  filter?: { creator?: string; status?: string };
+}) {
   const [intents, setIntents] = useState<Intent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,45 +85,73 @@ export function IntentList({ filter }: { filter?: { creator?: string; status?: s
   }, [filter?.creator, filter?.status]);
 
   if (loading) {
-    return <div className="text-gray-500 text-sm">Loading intents...</div>;
+    return (
+      <div className="space-y-3">
+        <SkeletonCard />
+        <SkeletonCard />
+      </div>
+    );
   }
 
   if (intents.length === 0) {
     return (
-      <div className="text-gray-500 text-sm">No intents found.</div>
+      <div className="glass rounded-2xl p-8 text-center">
+        <p className="text-slate-500 text-sm">No intents found.</p>
+      </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {intents.map((intent) => (
-        <Link
-          key={intent.id}
-          href={`/intents/${intent.id}`}
-          className="block bg-gray-900 border border-gray-800 rounded-lg p-4 hover:border-gray-700 transition"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-xs text-gray-500">
-              {intent.id.slice(0, 10)}...
-            </span>
-            <StatusBadge status={intent.status} />
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span>
-              {formatAmount(intent.amountIn, intent.tokenIn)}{" "}
-              {getTokenSymbol(intent.tokenIn)}
-            </span>
-            <span className="text-gray-600">-&gt;</span>
-            <span>
-              min {formatAmount(intent.minAmountOut, intent.tokenOut)}{" "}
-              {getTokenSymbol(intent.tokenOut)}
-            </span>
-          </div>
-          <div className="text-xs text-gray-600 mt-1">
-            {new Date(intent.createdAt).toLocaleString()}
-          </div>
-        </Link>
-      ))}
+      {intents.map((intent) => {
+        const symbolIn = getTokenSymbol(intent.tokenIn);
+        const symbolOut = getTokenSymbol(intent.tokenOut);
+        return (
+          <Link
+            key={intent.id}
+            href={`/intents/${intent.id}`}
+            className="block glass glass-hover rounded-2xl p-4 transition-all duration-200"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-mono text-xs text-slate-500">
+                {intent.id.slice(0, 10)}...
+              </span>
+              <StatusBadge status={intent.status} />
+            </div>
+            <div className="flex items-center gap-3 text-sm">
+              <span className="flex items-center gap-1.5">
+                <TokenDot symbol={symbolIn} />
+                <span className="text-white font-medium">
+                  {formatAmount(intent.amountIn, intent.tokenIn)} {symbolIn}
+                </span>
+              </span>
+              <svg
+                className="w-4 h-4 text-slate-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+              <span className="flex items-center gap-1.5">
+                <TokenDot symbol={symbolOut} />
+                <span className="text-slate-300">
+                  min {formatAmount(intent.minAmountOut, intent.tokenOut)}{" "}
+                  {symbolOut}
+                </span>
+              </span>
+            </div>
+            <div className="text-xs text-slate-600 mt-2">
+              {new Date(intent.createdAt).toLocaleString()}
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }
